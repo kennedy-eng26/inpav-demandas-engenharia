@@ -945,16 +945,31 @@
     });
 
     // Navegação visual
-    document.querySelectorAll(".menu a").forEach(link => {
-        link.addEventListener("click", () => {
-            document.querySelectorAll(".menu a").forEach(item => {
-                item.classList.remove("active");
+    // Navegação entre as telas
+const menuLinks = document.querySelectorAll(".menu a");
+
+menuLinks.forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+
+        const destino = link.getAttribute("href").replace("#", "");
+
+        menuLinks.forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+
+        const tela = document.getElementById(destino);
+
+        if (tela) {
+            document.querySelectorAll(".page-section").forEach(secao => {
+                secao.style.display = "none";
             });
 
-            link.classList.add("active");
-            sidebar.classList.remove("open");
-        });
+            tela.style.display = "block";
+        }
+
+        sidebar.classList.remove("open");
     });
+});
 </script>
 
 </body>
