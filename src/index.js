@@ -712,6 +712,227 @@ if (url.pathname === "/setup-admin") {
       }
     }
 
+    // LISTAR USUÁRIOS ATIVOS
+if (url.pathname === "/api/users" && request.method === "GET") {
+    const usuario = await getAuthenticatedUser(request, env);
+
+    if (!usuario) {
+        return Response.json(
+            { erro: "Não autorizado." },
+            { status: 401 }
+        );
+    }
+
+    const resultado = await env.DB.prepare(`
+        SELECT id, full_name, job_title
+        FROM users
+        WHERE is_active = 1
+        ORDER BY full_name
+    `).all();
+
+    return Response.json({
+        usuarios: resultado.results || []
+    });
+}
+
+
+// LISTAR E CADASTRAR DEMANDAS
+if (url.pathname === "/api/works") {
+
+    const usuario = await getAuthenticatedUser(request, env);
+
+    if (!usuario) {
+        return Response.json(
+            { erro: "Não autorizado." },
+            { status: 401 }
+        );
+    }
+
+    // CONSULTAR DEMANDAS
+    if (request.method === "GET") {
+
+        const resultado = await env.DB.prepare(`
+            SELECT
+                w.id,
+                w.name,
+                w.service_type,
+                w.description,
+                w.responsible_user_id,
+                u.full_name AS responsible_name,
+                w.opened_at,
+                w.due_date,
+                w.completed_at,
+                w.priority,
+                w.status
+            FROM works w
+            LEFT JOIN users u
+                ON u.id = w.responsible_user_id
+            ORDER BY w.created_at DESC
+        `).all();
+
+        return Response.json({
+            demandas: resultado.results || []
+        });
+    }
+
+    // CADASTRAR DEMANDA
+    if (request.method === "POST") {
+
+        if (
+            usuario.role !== "admin" &&
+            usuario.role !== "manager" &&
+            usuario.can_create_work !== 1
+        ) {
+            return Response.json(
+                { erro: "Você não tem permissão para cadastrar demandas." },
+                { status: 403 }
+            );
+        }
+
+        try {
+            const dados = await request.json();
+
+            const {
+                name,
+                service_type,
+                description,
+                responsible_user_id,
+                due_date,
+                priority,
+                status
+            } = dados;
+
+            const prioridades = [
+                "baixa",
+                "media",
+                "alta",
+                "urgente"
+            ];
+
+            const situacoes = [
+                "aguardando",
+                "em_andamento",
+                "em_revisao",
+                "concluida",
+                "suspensa"
+            ];
+
+            if (
+                !name?.trim() ||
+                !service_type ||
+                !responsible_user_id ||
+                !due_date ||
+                !priority ||
+                !status
+            ) {
+                return Response.json(
+                    { erro: "Preencha todos os campos obrigatórios." },
+                    { status: 400 }
+                );
+            }
+
+            if (
+                !prioridades.includes(priority) ||
+                !situacoes.includes(status)
+            ) {
+                return Response.json(
+                    { erro: "Prioridade ou situação inválida." },
+                    { status: 400 }
+                );
+            }
+
+            if (
+                !/^\d{4}-\d{2}-\d{2}$/.test(due_date) ||
+                Number.isNaN(Date.parse(due_date + "T00:00:00Z"))
+            ) {
+                return Response.json(
+                    { erro: "Prazo inválido." },
+                    { status: 400 }
+                );
+            }
+
+            const responsavel = await env.DB.prepare(`
+                SELECT id
+                FROM users
+                WHERE id = ?
+                AND is_active = 1
+            `).bind(responsible_user_id).first();
+
+            if (!responsavel) {
+                return Response.json(
+                    { erro: "Responsável não encontrado ou inativo." },
+                    { status: 400 }
+                );
+            }
+
+            const id = crypto.randomUUID();
+
+            await env.DB.batch([
+                env.DB.prepare(`
+                    INSERT INTO works (
+                        id,
+                        name,
+                        service_type,
+                        description,
+                        responsible_user_id,
+                        created_by,
+                        due_date,
+                        priority,
+                        status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                `).bind(
+                    id,
+                    name.trim(),
+                    service_type,
+                    description || null,
+                    responsible_user_id,
+                    usuario.id,
+                    due_date,
+                    priority,
+                    status
+                ),
+
+                env.DB.prepare(`
+                    INSERT INTO work_history (
+                        id,
+                        work_id,
+                        changed_by_user_id,
+                        action,
+                        details
+                    ) VALUES (?, ?, ?, ?, ?)
+                `).bind(
+                    crypto.randomUUID(),
+                    id,
+                    usuario.id,
+                    "criada",
+                    "Demanda cadastrada no sistema."
+                )
+            ]);
+
+            return Response.json(
+                {
+                    mensagem: "Demanda cadastrada com sucesso.",
+                    id
+                },
+                { status: 201 }
+            );
+
+        } catch (error) {
+            console.error("ERRO AO CADASTRAR DEMANDA:", error);
+
+            return Response.json(
+                { erro: "Não foi possível cadastrar a demanda." },
+                { status: 500 }
+            );
+        }
+    }
+
+    return Response.json(
+        { erro: "Método não permitido." },
+        { status: 405 }
+    );
+}
+    
     // Demais rotas da API
 if (url.pathname.startsWith("/api/")) {
   return Response.json(
