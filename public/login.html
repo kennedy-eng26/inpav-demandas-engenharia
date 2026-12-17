@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso | Engenharia INPAV</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #F2F2F2;
+      font-family: Arial, sans-serif;
+      color: #333B4D;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 38px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .logo {
+      display: block;
+      width: 190px;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto 12px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #3C5394;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 21px;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 19px;
+      border: 1px solid #D5DAE5;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3C5394;
+      box-shadow: 0 0 0 3px rgba(60, 83, 148, 0.12);
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 9px;
+      background: #3C5394;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #304477;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #mensagem {
+      display: none;
+      margin-top: 17px;
+      padding: 11px;
+      border-radius: 7px;
+      background: #FCE8E8;
+      color: #A12626;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .rodape {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 11px;
+      color: #8991A1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="login-container">
+
+    <img
+      src="/logo-inpav.webp"
+      alt="INPAV"
+      class="logo"
+    >
+
+    <div class="subtitle">Setor de Engenharia</div>
+
+    <h2>Acesso ao sistema</h2>
+
+    <form id="formLogin">
+
+      <label for="email">E-mail</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Digite seu e-mail"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Senha</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Digite sua senha"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="btnLogin">
+        Entrar no sistema
+      </button>
+
+      <div id="mensagem" role="alert"></div>
+
+    </form>
+
+    <div class="rodape">
+      Engenharia INPAV | Gestão de Projetos
+    </div>
+
+  </main>
+
+  <script>
+    const formLogin = document.getElementById("formLogin");
+    const btnLogin = document.getElementById("btnLogin");
+    const mensagem = document.getElementById("mensagem");
+
+    formLogin.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      mensagem.style.display = "none";
+      btnLogin.disabled = true;
+      btnLogin.textContent = "Verificando...";
+
+      try {
+        const resposta = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+          })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          throw new Error(dados.erro || "Não foi possível entrar.");
+        }
+
+        window.location.href = "/";
+
+      } catch (error) {
+        mensagem.textContent = error.message;
+        mensagem.style.display = "block";
+      } finally {
+        btnLogin.disabled = false;
+        btnLogin.textContent = "Entrar no sistema";
+      }
+    });
+  </script>
+
+</body>
+</html>
