@@ -339,6 +339,82 @@ if (
     assets_configurado: Boolean(env.ASSETS)
   });
 }
+    
+    // Login do usuário
+    if (
+      url.pathname === "/api/login" &&
+      request.method === "POST"
+    ) {
+      try {
+        const body = await request.json();
+
+        const email = String(body.email || "").trim().toLowerCase();
+        const password = String(body.password || "");
+
+        if (!email || !password || password.length > 256) {
+          return Response.json(
+            { erro: "E-mail ou senha inválidos." },
+            { status: 400 }
+          );
+        }
+
+        const user = await env.DB.prepare(`
+          SELECT
+            id,
+            full_name,
+            email,
+            password_hash,
+            role,
+            can_create_work,
+            is_active
+          FROM users
+          WHERE email = ?
+          LIMIT 1
+        `).bind(email).first();
+
+        if (
+          !user ||
+          user.is_active !== 1 ||
+          !(await verifyPassword(password, user.password_hash))
+        ) {
+          return Response.json(
+            { erro: "E-mail ou senha inválidos." },
+            { status: 401 }
+          );
+        }
+
+        const session = await createSession(env, user.id);
+
+        return Response.json(
+          {
+            sucesso: true,
+            usuario: {
+              id: user.id,
+              nome: user.full_name,
+              email: user.email,
+              cargo: user.job_title || null,
+              perfil: user.role,
+              pode_criar_demanda: user.can_create_work === 1
+            }
+          },
+          {
+            headers: {
+              "Set-Cookie":
+                `inpav_session=${session.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`
+            }
+          }
+        );
+
+      } catch (error) {
+        console.error("Erro no login:", error);
+
+        return Response.json(
+          { erro: "Não foi possível realizar o login." },
+          { status: 500 }
+        );
+      }
+    }
+
 
     // Página de configuração inicial
     if (url.pathname === "/setup-admin" && request.method === "GET") {
