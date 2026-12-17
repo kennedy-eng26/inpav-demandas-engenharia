@@ -587,6 +587,60 @@
                 grid-template-columns: 1fr;
             }
         }
+    
+/* =================================
+   PADRÃO VISUAL DOS BOTÕES - INPAV
+================================= */
+
+button,
+.btn-primary {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 17px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Botões principais */
+.btn-primary {
+    background-color: #3C5394;
+    color: #FFFFFF;
+    box-shadow: 0 2px 5px rgba(60, 83, 148, 0.18);
+}
+
+.btn-primary:hover {
+    background-color: #304477;
+    box-shadow: 0 4px 9px rgba(60, 83, 148, 0.22);
+    transform: translateY(-1px);
+}
+
+/* Botões secundários */
+button:not(.btn-primary):not(#menuToggle) {
+    background-color: #F2F2F2;
+    color: #3C5394;
+    border: 1px solid #DDE2ED;
+}
+
+button:not(.btn-primary):not(#menuToggle):hover {
+    background-color: #E5E9F2;
+    border-color: #C5CEE0;
+}
+
+/* Acessibilidade */
+button:focus-visible {
+    outline: 3px solid rgba(60, 83, 148, 0.25);
+    outline-offset: 2px;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
     </style>
 </head>
 
