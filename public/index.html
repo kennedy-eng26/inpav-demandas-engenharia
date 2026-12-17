@@ -1009,14 +1009,14 @@ label {
         <table>
             <thead>
                 <tr>
-                    <th>Código</th>
-                    <th>Demanda</th>
-                    <th>Responsável</th>
-                    <th>Categoria</th>
-                    <th>Prazo</th>
-                    <th>Situação</th>
-                    <th>Ações</th>
-                </tr>
+    <th>Código</th>
+    <th>Empreendimento</th>
+    <th>Responsável</th>
+    <th>Demanda</th>
+    <th>Prazo</th>
+    <th>Situação</th>
+    <th>Ações</th>
+</tr>
             </thead>
 
             <tbody id="listaDemandas">
@@ -1047,9 +1047,11 @@ label {
             <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px;">
 
                 <div>
-                    <label for="demandaTitulo">Título da demanda *</label>
-                    <input type="text" id="demandaTitulo" required>
-                </div>
+    <label for="demandaEmpreendimento">Empreendimento *</label>
+    <select id="demandaEmpreendimento" required>
+        <option value="">Carregando empreendimentos...</option>
+    </select>
+</div>
 
                 <div>
                     <label for="demandaCategoria">Categoria *</label>
