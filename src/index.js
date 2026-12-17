@@ -674,8 +674,17 @@ if (url.pathname === "/setup-admin") {
       }
     }
 
-    // Verificação da conexão com o banco D1
+        // Verificação interna da conexão com o banco D1
     if (url.pathname === "/api/health" && request.method === "GET") {
+      const usuario = await getAuthenticatedUser(request, env);
+
+      if (!usuario || usuario.role !== "admin") {
+        return Response.json(
+          { erro: "Acesso não autorizado." },
+          { status: 403 }
+        );
+      }
+
       try {
         const result = await env.DB.prepare(`
           SELECT COUNT(*) AS total
@@ -693,11 +702,12 @@ if (url.pathname === "/setup-admin") {
         });
 
       } catch (error) {
+        console.error("Erro na verificação do banco:", error);
+
         return Response.json({
           sistema: "Engenharia INPAV | Gestão de Projetos",
           status: "erro",
-          banco_de_dados: "indisponível",
-          mensagem: "Não foi possível consultar o banco de dados."
+          banco_de_dados: "indisponível"
         }, { status: 503 });
       }
     }
