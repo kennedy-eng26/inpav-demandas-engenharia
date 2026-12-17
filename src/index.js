@@ -503,6 +503,53 @@ if (
       });
     }
 
+    // Encerrar sessão do usuário
+    if (
+      url.pathname === "/api/logout" &&
+      request.method === "POST"
+    ) {
+      try {
+        const cookieHeader = request.headers.get("Cookie") || "";
+
+        const sessionCookie = cookieHeader
+          .split(";")
+          .map(cookie => cookie.trim())
+          .find(cookie => cookie.startsWith("inpav_session="));
+
+        if (sessionCookie) {
+          const token = sessionCookie.substring("inpav_session=".length);
+          const tokenHash = await hashSessionToken(token);
+
+          await env.DB.prepare(`
+            UPDATE user_sessions
+            SET revoked_at = ?
+            WHERE token_hash = ?
+              AND revoked_at IS NULL
+          `).bind(
+            new Date().toISOString(),
+            tokenHash
+          ).run();
+        }
+
+        return Response.json(
+          { sucesso: true, mensagem: "Sessão encerrada." },
+          {
+            headers: {
+              "Set-Cookie": "inpav_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
+            }
+          }
+        );
+
+      } catch (error) {
+        console.error("Erro no logout:", error);
+
+        return Response.json(
+          { erro: "Não foi possível encerrar a sessão." },
+          { status: 500 }
+        );
+      }
+    }
+
 
 
     // Página de configuração inicial
