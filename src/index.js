@@ -721,7 +721,34 @@ if (url.pathname.startsWith("/api/")) {
   );
 }
 
-    // Entrega a Dashboard e os arquivos públicos
+    
+    // Permitir acesso à tela de login e à logo
+    if (
+      url.pathname === "/login.html" ||
+      url.pathname === "/logo-inpav.webp"
+    ) {
+      return env.ASSETS.fetch(request);
+    }
+
+    // Proteger a Dashboard
+    if (
+      url.pathname === "/" ||
+      url.pathname === "/index.html"
+    ) {
+      const usuario = await getAuthenticatedUser(request, env);
+
+      if (!usuario) {
+        return Response.redirect(
+          new URL("/login.html", request.url),
+          302
+        );
+      }
+
+      return env.ASSETS.fetch(request);
+    }
+
+    // Entregar os demais arquivos públicos
     return env.ASSETS.fetch(request);
+
   }
 };
