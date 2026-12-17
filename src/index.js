@@ -845,6 +845,8 @@ if (url.pathname === "/api/users" && request.method === "GET") {
 
 
 // LISTAR E CADASTRAR DEMANDAS
+
+// LISTAR E CADASTRAR DEMANDAS
 if (url.pathname === "/api/works") {
 
     const usuario = await getAuthenticatedUser(request, env);
@@ -856,13 +858,15 @@ if (url.pathname === "/api/works") {
         );
     }
 
-    // CONSULTAR DEMANDAS
+    // LISTAR DEMANDAS
     if (request.method === "GET") {
 
         const resultado = await env.DB.prepare(`
             SELECT
                 w.id,
                 w.name,
+                w.enterprise_id,
+                e.name AS enterprise_name,
                 w.service_type,
                 w.description,
                 w.responsible_user_id,
@@ -871,8 +875,12 @@ if (url.pathname === "/api/works") {
                 w.due_date,
                 w.completed_at,
                 w.priority,
-                w.status
+                w.status,
+                w.created_at,
+                w.updated_at
             FROM works w
+            LEFT JOIN enterprises e
+                ON e.id = w.enterprise_id
             LEFT JOIN users u
                 ON u.id = w.responsible_user_id
             ORDER BY w.created_at DESC
@@ -900,24 +908,35 @@ if (url.pathname === "/api/works") {
         try {
             const dados = await request.json();
 
-            const {
-                name,
-                service_type,
-                description,
-                responsible_user_id,
-                due_date,
-                priority,
-                status
-            } = dados;
+            const enterpriseId = dados.enterprise_id?.trim();
+            const serviceType = dados.service_type?.trim();
+            const responsibleUserId = dados.responsible_user_id?.trim();
+            const dueDate = dados.due_date?.trim();
+            const description = dados.description?.trim() || null;
 
-            const prioridades = [
+            const priority = dados.priority || "media";
+            const status = dados.status || "aguardando";
+
+            if (
+                !enterpriseId ||
+                !serviceType ||
+                !responsibleUserId ||
+                !dueDate
+            ) {
+                return Response.json(
+                    { erro: "Preencha o empreendimento, a demanda, o responsável e o prazo." },
+                    { status: 400 }
+                );
+            }
+
+            const prioridadesValidas = [
                 "baixa",
                 "media",
                 "alta",
                 "urgente"
             ];
 
-            const situacoes = [
+            const statusValidos = [
                 "aguardando",
                 "em_andamento",
                 "em_revisao",
@@ -925,46 +944,42 @@ if (url.pathname === "/api/works") {
                 "suspensa"
             ];
 
-            if (
-                !name?.trim() ||
-                !service_type ||
-                !responsible_user_id ||
-                !due_date ||
-                !priority ||
-                !status
-            ) {
+            if (!prioridadesValidas.includes(priority)) {
                 return Response.json(
-                    { erro: "Preencha todos os campos obrigatórios." },
+                    { erro: "Prioridade inválida." },
                     { status: 400 }
                 );
             }
 
-            if (
-                !prioridades.includes(priority) ||
-                !situacoes.includes(status)
-            ) {
+            if (!statusValidos.includes(status)) {
                 return Response.json(
-                    { erro: "Prioridade ou situação inválida." },
+                    { erro: "Situação inválida." },
                     { status: 400 }
                 );
             }
 
-            if (
-                !/^\d{4}-\d{2}-\d{2}$/.test(due_date) ||
-                Number.isNaN(Date.parse(due_date + "T00:00:00Z"))
-            ) {
+            // VERIFICAR EMPREENDIMENTO
+            const empreendimento = await env.DB.prepare(`
+                SELECT id
+                FROM enterprises
+                WHERE id = ?
+                AND is_active = 1
+            `).bind(enterpriseId).first();
+
+            if (!empreendimento) {
                 return Response.json(
-                    { erro: "Prazo inválido." },
+                    { erro: "Empreendimento não encontrado ou inativo." },
                     { status: 400 }
                 );
             }
 
+            // VERIFICAR RESPONSÁVEL
             const responsavel = await env.DB.prepare(`
                 SELECT id
                 FROM users
                 WHERE id = ?
                 AND is_active = 1
-            `).bind(responsible_user_id).first();
+            `).bind(responsibleUserId).first();
 
             if (!responsavel) {
                 return Response.json(
@@ -975,47 +990,49 @@ if (url.pathname === "/api/works") {
 
             const id = crypto.randomUUID();
 
-            await env.DB.batch([
-                env.DB.prepare(`
-                    INSERT INTO works (
-                        id,
-                        name,
-                        service_type,
-                        description,
-                        responsible_user_id,
-                        created_by,
-                        due_date,
-                        priority,
-                        status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                `).bind(
+            // O nome acompanha o tipo de serviço para manter compatibilidade.
+            await env.DB.prepare(`
+                INSERT INTO works (
                     id,
-                    name.trim(),
+                    name,
+                    enterprise_id,
                     service_type,
-                    description || null,
+                    description,
                     responsible_user_id,
-                    usuario.id,
+                    created_by,
                     due_date,
                     priority,
                     status
-                ),
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `).bind(
+                id,
+                serviceType,
+                enterpriseId,
+                serviceType,
+                description,
+                responsibleUserId,
+                usuario.id,
+                dueDate,
+                priority,
+                status
+            ).run();
 
-                env.DB.prepare(`
-                    INSERT INTO work_history (
-                        id,
-                        work_id,
-                        changed_by_user_id,
-                        action,
-                        details
-                    ) VALUES (?, ?, ?, ?, ?)
-                `).bind(
-                    crypto.randomUUID(),
+            // REGISTRAR HISTÓRICO
+            await env.DB.prepare(`
+                INSERT INTO work_history (
                     id,
-                    usuario.id,
-                    "criada",
-                    "Demanda cadastrada no sistema."
-                )
-            ]);
+                    work_id,
+                    changed_by_user_id,
+                    action,
+                    details
+                ) VALUES (?, ?, ?, ?, ?)
+            `).bind(
+                crypto.randomUUID(),
+                id,
+                usuario.id,
+                "criação",
+                "Demanda cadastrada."
+            ).run();
 
             return Response.json(
                 {
@@ -1040,6 +1057,7 @@ if (url.pathname === "/api/works") {
         { status: 405 }
     );
 }
+
     
     // Demais rotas da API
 if (url.pathname.startsWith("/api/")) {
