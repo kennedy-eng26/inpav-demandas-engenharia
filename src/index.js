@@ -713,6 +713,114 @@ if (url.pathname === "/setup-admin") {
     }
 
     // LISTAR USUÁRIOS ATIVOS
+    
+// LISTAR E CADASTRAR EMPREENDIMENTOS
+if (url.pathname === "/api/enterprises") {
+
+    const usuario = await getAuthenticatedUser(request, env);
+
+    if (!usuario) {
+        return Response.json(
+            { erro: "Não autorizado." },
+            { status: 401 }
+        );
+    }
+
+    // LISTAR EMPREENDIMENTOS ATIVOS
+    if (request.method === "GET") {
+
+        const resultado = await env.DB.prepare(`
+            SELECT id, name, description, created_at
+            FROM enterprises
+            WHERE is_active = 1
+            ORDER BY name
+        `).all();
+
+        return Response.json({
+            empreendimentos: resultado.results || []
+        });
+    }
+
+    // CADASTRAR EMPREENDIMENTO
+    if (request.method === "POST") {
+
+        if (
+            usuario.role !== "admin" &&
+            usuario.role !== "manager"
+        ) {
+            return Response.json(
+                { erro: "Você não tem permissão para cadastrar empreendimentos." },
+                { status: 403 }
+            );
+        }
+
+        try {
+            const dados = await request.json();
+
+            const name = dados.name?.trim();
+            const description = dados.description?.trim() || null;
+
+            if (!name) {
+                return Response.json(
+                    { erro: "Informe o nome do empreendimento." },
+                    { status: 400 }
+                );
+            }
+
+            const existente = await env.DB.prepare(`
+                SELECT id
+                FROM enterprises
+                WHERE name = ? COLLATE NOCASE
+                AND is_active = 1
+            `).bind(name).first();
+
+            if (existente) {
+                return Response.json(
+                    { erro: "Já existe um empreendimento ativo com esse nome." },
+                    { status: 409 }
+                );
+            }
+
+            const id = crypto.randomUUID();
+
+            await env.DB.prepare(`
+                INSERT INTO enterprises (
+                    id,
+                    name,
+                    description,
+                    created_by
+                ) VALUES (?, ?, ?, ?)
+            `).bind(
+                id,
+                name,
+                description,
+                usuario.id
+            ).run();
+
+            return Response.json(
+                {
+                    mensagem: "Empreendimento cadastrado com sucesso.",
+                    id
+                },
+                { status: 201 }
+            );
+
+        } catch (error) {
+            console.error("ERRO AO CADASTRAR EMPREENDIMENTO:", error);
+
+            return Response.json(
+                { erro: "Não foi possível cadastrar o empreendimento." },
+                { status: 500 }
+            );
+        }
+    }
+
+    return Response.json(
+        { erro: "Método não permitido." },
+        { status: 405 }
+    );
+}
+
 if (url.pathname === "/api/users" && request.method === "GET") {
     const usuario = await getAuthenticatedUser(request, env);
 
