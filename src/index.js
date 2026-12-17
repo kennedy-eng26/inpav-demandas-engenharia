@@ -714,12 +714,12 @@ if (
     }
 
     // Demais rotas da API
-    if (url.pathname.startsWith("/api/")) {
-      return Response.json(
-        { erro: "Rota da API não encontrada." },
-        { status: 404 }
-      );
-    }
+if (url.pathname.startsWith("/api/")) {
+  return Response.json(
+    { erro: "Rota da API não encontrada." },
+    { status: 404 }
+  );
+}
 
     // Entrega a Dashboard e os arquivos públicos
     return env.ASSETS.fetch(request);
