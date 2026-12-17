@@ -1307,7 +1307,42 @@ async function carregarResponsaveis() {
         alert("Não foi possível carregar a equipe. Atualize a página.");
     }
 }
+// CARREGAR EMPREENDIMENTOS
+async function carregarEmpreendimentos() {
+    const empreendimentoSelect = document.getElementById("demandaEmpreendimento");
 
+    try {
+        const resposta = await fetch("/api/enterprises", {
+            credentials: "same-origin"
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível carregar os empreendimentos.");
+        }
+
+        const dados = await resposta.json();
+
+        empreendimentoSelect.innerHTML =
+            '<option value="">Selecione</option>';
+
+        dados.empreendimentos.forEach(empreendimento => {
+            const opcao = document.createElement("option");
+
+            opcao.value = empreendimento.id;
+            opcao.textContent = empreendimento.name;
+
+            empreendimentoSelect.appendChild(opcao);
+        });
+
+    } catch (erro) {
+        console.error(erro);
+
+        empreendimentoSelect.innerHTML =
+            '<option value="">Erro ao carregar empreendimentos</option>';
+
+        alert("Não foi possível carregar os empreendimentos. Atualize a página.");
+    }
+}
 
 // CARREGAR DEMANDAS
 async function carregarDemandas() {
