@@ -641,6 +641,61 @@ button:disabled {
     transform: none;
 }
 
+    
+/* =================================
+   CAMPOS DE SELEÇÃO - PADRÃO INPAV
+================================= */
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    border: 1px solid #D5DAE5;
+    border-radius: 8px;
+    padding: 11px 13px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #333B4D;
+    background-color: #FFFFFF;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+/* Ao selecionar ou clicar */
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #3C5394;
+    box-shadow: 0 0 0 3px rgba(60, 83, 148, 0.12);
+}
+
+/* Listas suspensas */
+select {
+    cursor: pointer;
+}
+
+/* Campos de texto */
+textarea {
+    resize: vertical;
+}
+
+/* Caixas de marcação */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: #3C5394;
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+}
+
+/* Texto dos campos */
+label {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: #3D4658;
+    font-size: 13px;
+    font-weight: 600;
+}
+
     </style>
 </head>
 
