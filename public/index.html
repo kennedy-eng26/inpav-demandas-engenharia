@@ -1410,14 +1410,14 @@ function renderizarDemandas() {
         const codigo = demanda.id.substring(0, 8).toUpperCase();
 
         const valores = [
-            codigo,
-            demanda.name,
-            demanda.responsible_name || "-",
-            demanda.service_type,
-            formatarData(demanda.due_date),
-            nomesStatus[demanda.status] || demanda.status,
-            "-"
-        ];
+    codigo,
+    demanda.enterprise_name || "-",
+    demanda.responsible_name || "-",
+    demanda.service_type || demanda.name,
+    formatarData(demanda.due_date),
+    nomesStatus[demanda.status] || demanda.status,
+    "-"
+];
 
         valores.forEach(valor => {
             const celula = document.createElement("td");
