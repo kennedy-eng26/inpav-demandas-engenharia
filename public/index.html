@@ -647,7 +647,7 @@
     </aside>
 
     <!-- ÁREA PRINCIPAL -->
-    <main class="main" id="dashboard">
+    <main class="main">
 
         <header class="topbar">
 
@@ -670,6 +670,7 @@
         </header>
 
         <div class="content">
+            <section class="page-section" id="dashboard">
 
             <!-- BOAS-VINDAS -->
             <section class="welcome">
@@ -837,8 +838,9 @@
 
             </section>
 
+            </section>
             <!-- TABELA DE PROJETOS -->
-            <section class="panel" id="demandas">
+            <section class="panel page-section" id="demandas" style="display:none;">
 
                 <div class="panel-header">
                     <div>
@@ -916,6 +918,60 @@
             </section>
 
             <footer class="footer">
+                <!-- TELA PROJETOS -->
+<section class="panel page-section" id="projetos" style="display:none;">
+    <div class="panel-header">
+        <div>
+            <h3>Projetos</h3>
+            <div class="panel-subtitle">Gerenciamento dos projetos de engenharia.</div>
+        </div>
+    </div>
+    <p>Área destinada ao cadastro, organização e acompanhamento dos projetos.</p>
+</section>
+
+<!-- TELA EQUIPE -->
+<section class="panel page-section" id="equipe" style="display:none;">
+    <div class="panel-header">
+        <div>
+            <h3>Equipe</h3>
+            <div class="panel-subtitle">Gestão dos integrantes do setor de engenharia.</div>
+        </div>
+    </div>
+    <p>Área destinada aos usuários, responsáveis e permissões da equipe.</p>
+</section>
+
+<!-- TELA PRAZOS -->
+<section class="panel page-section" id="prazos" style="display:none;">
+    <div class="panel-header">
+        <div>
+            <h3>Prazos</h3>
+            <div class="panel-subtitle">Controle de datas e entregas.</div>
+        </div>
+    </div>
+    <p>Área destinada ao acompanhamento de prazos e identificação de atrasos.</p>
+</section>
+
+<!-- TELA RELATÓRIOS -->
+<section class="panel page-section" id="relatorios" style="display:none;">
+    <div class="panel-header">
+        <div>
+            <h3>Relatórios</h3>
+            <div class="panel-subtitle">Indicadores e resultados da engenharia.</div>
+        </div>
+    </div>
+    <p>Área destinada à geração e consulta de relatórios gerenciais.</p>
+</section>
+
+<!-- TELA CONFIGURAÇÕES -->
+<section class="panel page-section" id="configuracoes" style="display:none;">
+    <div class="panel-header">
+        <div>
+            <h3>Configurações</h3>
+            <div class="panel-subtitle">Configurações gerais do sistema.</div>
+        </div>
+    </div>
+    <p>Área destinada às preferências e configurações administrativas.</p>
+</section>
                 INPAV Engenharia | Sistema de Gestão de Projetos
             </footer>
 
@@ -945,31 +1001,36 @@
     });
 
     // Navegação visual
-    // Navegação entre as telas
+    // Navegação entre telas
 const menuLinks = document.querySelectorAll(".menu a");
+const pageSections = document.querySelectorAll(".page-section");
+
+function mostrarTela(id) {
+    pageSections.forEach(secao => {
+        secao.style.display = secao.id === id ? "block" : "none";
+    });
+
+    menuLinks.forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === `#${id}`
+        );
+    });
+}
 
 menuLinks.forEach(link => {
     link.addEventListener("click", event => {
         event.preventDefault();
 
         const destino = link.getAttribute("href").replace("#", "");
-
-        menuLinks.forEach(item => item.classList.remove("active"));
-        link.classList.add("active");
-
-        const tela = document.getElementById(destino);
-
-        if (tela) {
-            document.querySelectorAll(".page-section").forEach(secao => {
-                secao.style.display = "none";
-            });
-
-            tela.style.display = "block";
-        }
+        mostrarTela(destino);
 
         sidebar.classList.remove("open");
     });
 });
+
+// Abre a Dashboard inicialmente
+mostrarTela("dashboard");
 </script>
 
 </body>
