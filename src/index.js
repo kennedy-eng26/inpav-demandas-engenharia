@@ -470,6 +470,39 @@ if (
         );
       }
     }
+    
+    // Consultar usuário autenticado
+    if (
+      url.pathname === "/api/me" &&
+      request.method === "GET"
+    ) {
+      const user = await getAuthenticatedUser(request, env);
+
+      if (!user) {
+        return Response.json(
+          { erro: "Sessão não autenticada ou expirada." },
+          {
+            status: 401,
+            headers: {
+              "Set-Cookie": "inpav_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
+            }
+          }
+        );
+      }
+
+      return Response.json({
+        autenticado: true,
+        usuario: {
+          id: user.id,
+          nome: user.full_name,
+          email: user.email,
+          cargo: user.job_title,
+          perfil: user.role,
+          pode_criar_demanda: user.can_create_work === 1
+        }
+      });
+    }
+
 
 
     // Página de configuração inicial
