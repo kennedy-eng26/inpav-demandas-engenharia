@@ -541,10 +541,12 @@ export default {
 
 
 
-    // Página de configuração inicial
-    if (url.pathname === "/setup-admin" && request.method === "GET") {
-      return setupPage();
-    }
+    // Bloquear acesso à configuração inicial
+if (url.pathname === "/setup-admin") {
+  return new Response("Página não encontrada.", {
+    status: 404
+  });
+}
 
     // Cadastro protegido do primeiro administrador
     if (url.pathname === "/api/bootstrap" && request.method === "POST") {
