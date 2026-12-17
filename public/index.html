@@ -840,82 +840,163 @@
 
             </section>
             <!-- TABELA DE PROJETOS -->
-            <section class="panel page-section" id="demandas" style="display:none;">
+            
+<section class="panel page-section" id="demandas" style="display:none;">
 
-                <div class="panel-header">
-                    <div>
-                        <h3>Demandas recentes</h3>
-                        <div class="panel-subtitle">Acompanhamento das principais atividades</div>
-                    </div>
+    <div class="panel-header">
+        <div>
+            <h3>Gestão de Demandas</h3>
+            <div class="panel-subtitle">
+                Cadastro, organização e acompanhamento das demandas da engenharia.
+            </div>
+        </div>
+
+        <button class="btn-primary" id="btnNovaDemanda">
+            + Nova Demanda
+        </button>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filters" style="display:flex; gap:12px; flex-wrap:wrap; margin:20px 0;">
+
+        <input
+            type="text"
+            id="filtroDemanda"
+            placeholder="Buscar demanda..."
+        >
+
+        <select id="filtroStatus">
+            <option value="">Todas as situações</option>
+            <option value="aguardando">Aguardando</option>
+            <option value="andamento">Em andamento</option>
+            <option value="revisao">Em revisão</option>
+            <option value="concluida">Concluída</option>
+            <option value="suspensa">Suspensa</option>
+        </select>
+
+    </div>
+
+    <!-- TABELA -->
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Demanda</th>
+                    <th>Responsável</th>
+                    <th>Categoria</th>
+                    <th>Prazo</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody id="listaDemandas">
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px;">
+                        Nenhuma demanda cadastrada.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- FORMULÁRIO DE CADASTRO -->
+    <div id="formDemandaContainer" style="display:none; margin-top:25px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Nova Demanda</h3>
+                <div class="panel-subtitle">
+                    Preencha os dados para cadastrar uma nova demanda.
+                </div>
+            </div>
+        </div>
+
+        <form id="formDemanda">
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px;">
+
+                <div>
+                    <label for="demandaTitulo">Título da demanda *</label>
+                    <input type="text" id="demandaTitulo" required>
                 </div>
 
-                <div class="table-wrapper">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Demanda</th>
-                                <th>Responsável</th>
-                                <th>Categoria</th>
-                                <th>Prazo</th>
-                                <th>Situação</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            <tr>
-                                <td>
-                                    <div class="demand-name">Projeto de drenagem</div>
-                                    <div class="demand-code">DEM-001</div>
-                                </td>
-                                <td>Projetista 01</td>
-                                <td>Drenagem</td>
-                                <td>15/11/2026</td>
-                                <td><span class="status-tag tag-progress">Em andamento</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>
-                                    <div class="demand-name">Rede de abastecimento</div>
-                                    <div class="demand-code">DEM-002</div>
-                                </td>
-                                <td>Projetista 02</td>
-                                <td>Saneamento</td>
-                                <td>18/11/2026</td>
-                                <td><span class="status-tag tag-open">Aberta</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>
-                                    <div class="demand-name">Projeto de pavimentação</div>
-                                    <div class="demand-code">DEM-003</div>
-                                </td>
-                                <td>Projetista 01</td>
-                                <td>Pavimentação</td>
-                                <td>10/11/2026</td>
-                                <td><span class="status-tag tag-late">Atrasada</span></td>
-                            </tr>
-
-                            <tr>
-                                <td>
-                                    <div class="demand-name">Projeto de sinalização</div>
-                                    <div class="demand-code">DEM-004</div>
-                                </td>
-                                <td>Projetista 02</td>
-                                <td>Sinalização</td>
-                                <td>08/11/2026</td>
-                                <td><span class="status-tag tag-done">Concluída</span></td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
+                <div>
+                    <label for="demandaCategoria">Categoria *</label>
+                    <select id="demandaCategoria" required>
+                        <option value="">Selecione</option>
+                        <option value="Drenagem">Drenagem</option>
+                        <option value="Pavimentação">Pavimentação</option>
+                        <option value="Saneamento">Saneamento</option>
+                        <option value="Abastecimento de água">Abastecimento de água</option>
+                        <option value="Sinalização">Sinalização</option>
+                        <option value="Outros">Outros</option>
+                    </select>
                 </div>
 
-            </section>
+                <div>
+                    <label for="demandaResponsavel">Responsável principal *</label>
+                    <select id="demandaResponsavel" required>
+                        <option value="">Selecione</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="demandaPrazo">Prazo *</label>
+                    <input type="date" id="demandaPrazo" required>
+                </div>
+
+                <div>
+                    <label for="demandaPrioridade">Prioridade *</label>
+                    <select id="demandaPrioridade" required>
+                        <option value="baixa">Baixa</option>
+                        <option value="media" selected>Média</option>
+                        <option value="alta">Alta</option>
+                        <option value="urgente">Urgente</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="demandaStatus">Situação *</label>
+                    <select id="demandaStatus" required>
+                        <option value="aguardando">Aguardando</option>
+                        <option value="andamento">Em andamento</option>
+                        <option value="revisao">Em revisão</option>
+                        <option value="concluida">Concluída</option>
+                        <option value="suspensa">Suspensa</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div style="margin-top:15px;">
+                <label for="demandaDescricao">Descrição</label>
+                <textarea
+                    id="demandaDescricao"
+                    rows="4"
+                    style="width:100%;"
+                ></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button type="submit" class="btn-primary">
+                    Salvar demanda
+                </button>
+
+                <button type="button" id="btnCancelarDemanda">
+                    Cancelar
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
 
             <footer class="footer">
                 <!-- TELA PROJETOS -->
