@@ -1240,26 +1240,230 @@ menuLinks.forEach(link => {
 // Abre a Dashboard inicialmente
 mostrarTela("dashboard");
     // Abertura e fechamento do formulário de demandas
+
 const btnNovaDemanda = document.getElementById("btnNovaDemanda");
 const btnCancelarDemanda = document.getElementById("btnCancelarDemanda");
 const formDemandaContainer = document.getElementById("formDemandaContainer");
 const formDemanda = document.getElementById("formDemanda");
 
+const listaDemandas = document.getElementById("listaDemandas");
+const filtroDemanda = document.getElementById("filtroDemanda");
+const filtroStatus = document.getElementById("filtroStatus");
+const demandaResponsavel = document.getElementById("demandaResponsavel");
+
+let demandasCarregadas = [];
+
+const nomesStatus = {
+    aguardando: "Aguardando",
+    em_andamento: "Em andamento",
+    em_revisao: "Em revisão",
+    concluida: "Concluída",
+    suspensa: "Suspensa"
+};
+
+function formatarData(data) {
+    if (!data) return "-";
+
+    const partes = data.split("-");
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+
+// CARREGAR RESPONSÁVEIS
+async function carregarResponsaveis() {
+    try {
+        const resposta = await fetch("/api/users", {
+            credentials: "same-origin"
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível carregar os responsáveis.");
+        }
+
+        const dados = await resposta.json();
+
+        demandaResponsavel.innerHTML =
+            '<option value="">Selecione</option>';
+
+        dados.usuarios.forEach(usuario => {
+            const opcao = document.createElement("option");
+
+            opcao.value = usuario.id;
+            opcao.textContent = usuario.full_name;
+
+            demandaResponsavel.appendChild(opcao);
+        });
+
+    } catch (erro) {
+        console.error(erro);
+        alert("Não foi possível carregar a equipe. Atualize a página.");
+    }
+}
+
+
+// CARREGAR DEMANDAS
+async function carregarDemandas() {
+    try {
+        const resposta = await fetch("/api/works", {
+            credentials: "same-origin"
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível carregar as demandas.");
+        }
+
+        const dados = await resposta.json();
+
+        demandasCarregadas = dados.demandas || [];
+
+        renderizarDemandas();
+
+    } catch (erro) {
+        console.error(erro);
+
+        listaDemandas.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; padding:30px;">
+                    Erro ao carregar as demandas.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// EXIBIR DEMANDAS NA TABELA
+function renderizarDemandas() {
+    const busca = filtroDemanda.value.toLowerCase().trim();
+    const statusSelecionado = filtroStatus.value;
+
+    const demandasFiltradas = demandasCarregadas.filter(demanda => {
+        const correspondeBusca =
+            demanda.name.toLowerCase().includes(busca) ||
+            (demanda.responsible_name || "").toLowerCase().includes(busca);
+
+        const correspondeStatus =
+            !statusSelecionado || demanda.status === statusSelecionado;
+
+        return correspondeBusca && correspondeStatus;
+    });
+
+    if (demandasFiltradas.length === 0) {
+        listaDemandas.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; padding:30px;">
+                    Nenhuma demanda encontrada.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    listaDemandas.innerHTML = "";
+
+    demandasFiltradas.forEach(demanda => {
+        const linha = document.createElement("tr");
+
+        const codigo = demanda.id.substring(0, 8).toUpperCase();
+
+        const valores = [
+            codigo,
+            demanda.name,
+            demanda.responsible_name || "-",
+            demanda.service_type,
+            formatarData(demanda.due_date),
+            nomesStatus[demanda.status] || demanda.status,
+            "-"
+        ];
+
+        valores.forEach(valor => {
+            const celula = document.createElement("td");
+            celula.textContent = valor;
+            linha.appendChild(celula);
+        });
+
+        listaDemandas.appendChild(linha);
+    });
+}
+
+
+// ABRIR FORMULÁRIO
 btnNovaDemanda.addEventListener("click", () => {
     formDemandaContainer.style.display = "block";
     formDemanda.scrollIntoView({ behavior: "smooth" });
 });
 
+
+// CANCELAR CADASTRO
 btnCancelarDemanda.addEventListener("click", () => {
     formDemandaContainer.style.display = "none";
     formDemanda.reset();
 });
 
-// Ainda não salva: a integração com o banco será feita na próxima etapa.
-formDemanda.addEventListener("submit", event => {
+
+// SALVAR NOVA DEMANDA
+formDemanda.addEventListener("submit", async event => {
     event.preventDefault();
-    alert("O cadastro será habilitado após a integração com o banco de dados.");
+
+    const botaoSalvar = formDemanda.querySelector(
+        'button[type="submit"]'
+    );
+
+    botaoSalvar.disabled = true;
+    botaoSalvar.textContent = "Salvando...";
+
+    const dados = {
+        name: document.getElementById("demandaTitulo").value.trim(),
+        service_type: document.getElementById("demandaCategoria").value,
+        responsible_user_id: demandaResponsavel.value,
+        due_date: document.getElementById("demandaPrazo").value,
+        priority: document.getElementById("demandaPrioridade").value,
+        status: document.getElementById("demandaStatus").value,
+        description: document.getElementById("demandaDescricao").value.trim()
+    };
+
+    try {
+        const resposta = await fetch("/api/works", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dados)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(resultado.erro || "Erro ao cadastrar demanda.");
+        }
+
+        alert("Demanda cadastrada com sucesso!");
+
+        formDemanda.reset();
+        formDemandaContainer.style.display = "none";
+
+        await carregarDemandas();
+
+    } catch (erro) {
+        console.error(erro);
+        alert(erro.message);
+    } finally {
+        botaoSalvar.disabled = false;
+        botaoSalvar.textContent = "Salvar demanda";
+    }
 });
+
+
+// FILTROS
+filtroDemanda.addEventListener("input", renderizarDemandas);
+filtroStatus.addEventListener("change", renderizarDemandas);
+
+
+// INICIALIZAÇÃO
+carregarResponsaveis();
+carregarDemandas();
+
 </script>
 
 </body>
