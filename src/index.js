@@ -150,6 +150,61 @@ async function createSession(env, userId) {
   };
 }
 
+async function getAuthenticatedUser(request, env) {
+  try {
+    const cookieHeader = request.headers.get("Cookie") || "";
+
+    const sessionCookie = cookieHeader
+      .split(";")
+      .map(cookie => cookie.trim())
+      .find(cookie => cookie.startsWith("inpav_session="));
+
+    if (!sessionCookie) return null;
+
+    const token = sessionCookie.substring("inpav_session=".length);
+
+    if (!token) return null;
+
+    const tokenHash = await hashSessionToken(token);
+
+    const session = await env.DB.prepare(`
+      SELECT
+        user_sessions.id AS session_id,
+        users.id,
+        users.full_name,
+        users.email,
+        users.job_title,
+        users.role,
+        users.can_create_work,
+        users.is_active
+      FROM user_sessions
+      INNER JOIN users ON users.id = user_sessions.user_id
+      WHERE user_sessions.token_hash = ?
+        AND user_sessions.revoked_at IS NULL
+        AND user_sessions.expires_at > ?
+        AND users.is_active = 1
+      LIMIT 1
+    `).bind(tokenHash, new Date().toISOString()).first();
+
+    if (!session) return null;
+
+    await env.DB.prepare(`
+      UPDATE user_sessions
+      SET last_used_at = ?
+      WHERE id = ?
+    `).bind(
+      new Date().toISOString(),
+      session.session_id
+    ).run();
+
+    return session;
+
+  } catch (error) {
+    console.error("Erro ao validar sessão:", error);
+    return null;
+  }
+}
+
 
 
 async function verifySecret(received, expected) {
