@@ -34,6 +34,69 @@ async function hashPassword(password) {
   return `pbkdf2_sha256$${ITERATIONS}$${toBase64(salt)}$${toBase64(hash)}`;
 }
 
+async function verifyPassword(password, storedHash) {
+  try {
+    const parts = storedHash.split("$");
+
+    if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") {
+      return false;
+    }
+
+    const iterations = Number(parts[1]);
+
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > 1000000) {
+      return false;
+    }
+
+    const salt = Uint8Array.from(
+      atob(parts[2]),
+      char => char.charCodeAt(0)
+    );
+
+    const originalHash = Uint8Array.from(
+      atob(parts[3]),
+      char => char.charCodeAt(0)
+    );
+
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(password),
+      "PBKDF2",
+      false,
+      ["deriveBits"]
+    );
+
+    const calculatedHash = new Uint8Array(
+      await crypto.subtle.deriveBits(
+        {
+          name: "PBKDF2",
+          salt,
+          iterations,
+          hash: "SHA-256"
+        },
+        key,
+        256
+      )
+    );
+
+    if (calculatedHash.length !== originalHash.length) {
+      return false;
+    }
+
+    let difference = 0;
+
+    for (let i = 0; i < calculatedHash.length; i++) {
+      difference |= calculatedHash[i] ^ originalHash[i];
+    }
+
+    return difference === 0;
+
+  } catch (error) {
+    return false;
+  }
+}
+
+
 async function verifySecret(received, expected) {
   const encoder = new TextEncoder();
 
