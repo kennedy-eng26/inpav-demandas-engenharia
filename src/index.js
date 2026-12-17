@@ -363,6 +363,7 @@ if (
             id,
             full_name,
             email,
+            job_title,
             password_hash,
             role,
             can_create_work,
