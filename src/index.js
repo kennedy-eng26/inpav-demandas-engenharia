@@ -845,8 +845,6 @@ if (url.pathname === "/api/users" && request.method === "GET") {
 
 
 // LISTAR E CADASTRAR DEMANDAS
-
-// LISTAR E CADASTRAR DEMANDAS
 if (url.pathname === "/api/works") {
 
     const usuario = await getAuthenticatedUser(request, env);
