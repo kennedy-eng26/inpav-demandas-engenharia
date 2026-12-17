@@ -115,6 +115,41 @@ async function hashSessionToken(token) {
     .join("");
 }
 
+async function createSession(env, userId) {
+  const token = generateSessionToken();
+  const tokenHash = await hashSessionToken(token);
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date();
+  const expiresAt = new Date(
+    createdAt.getTime() + 7 * 24 * 60 * 60 * 1000
+  );
+
+  await env.DB.prepare(`
+    INSERT INTO user_sessions (
+      id,
+      user_id,
+      token_hash,
+      expires_at,
+      created_at,
+      last_used_at
+    )
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(
+    id,
+    userId,
+    tokenHash,
+    expiresAt.toISOString(),
+    createdAt.toISOString(),
+    createdAt.toISOString()
+  ).run();
+
+  return {
+    token,
+    expiresAt: expiresAt.toISOString()
+  };
+}
+
 
 
 async function verifySecret(received, expected) {
