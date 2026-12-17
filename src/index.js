@@ -662,14 +662,12 @@ if (url.pathname === "/setup-admin") {
           }
         }, { status: 201 });
 
-     } catch (error) {
+     }       } catch (error) {
         console.error("ERRO NO BOOTSTRAP:", error);
 
         return Response.json(
           {
-            erro: "Falha durante a inicialização.",
-            codigo: error?.code || "ERRO_INTERNO",
-            mensagem: error?.message || "Erro não identificado."
+            erro: "Não foi possível concluir a inicialização. Tente novamente ou entre em contato com o suporte."
           },
           { status: 500 }
         );
