@@ -1044,7 +1044,20 @@ label {
 
         <form id="formDemanda">
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px;">
+            <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; align-items:start;">
+                <style>
+    #formDemanda select,
+    #formDemanda input,
+    #formDemanda textarea {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    #formDemanda label {
+        display: block;
+    }
+</style>
 
                 <div>
     <label for="demandaEmpreendimento">Empreendimento *</label>
