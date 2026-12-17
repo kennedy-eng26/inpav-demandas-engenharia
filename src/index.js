@@ -662,7 +662,7 @@ if (url.pathname === "/setup-admin") {
           }
         }, { status: 201 });
 
-     }       } catch (error) {
+           } catch (error) {
         console.error("ERRO NO BOOTSTRAP:", error);
 
         return Response.json(
