@@ -1112,6 +1112,27 @@ menuLinks.forEach(link => {
 
 // Abre a Dashboard inicialmente
 mostrarTela("dashboard");
+    // Abertura e fechamento do formulário de demandas
+const btnNovaDemanda = document.getElementById("btnNovaDemanda");
+const btnCancelarDemanda = document.getElementById("btnCancelarDemanda");
+const formDemandaContainer = document.getElementById("formDemandaContainer");
+const formDemanda = document.getElementById("formDemanda");
+
+btnNovaDemanda.addEventListener("click", () => {
+    formDemandaContainer.style.display = "block";
+    formDemanda.scrollIntoView({ behavior: "smooth" });
+});
+
+btnCancelarDemanda.addEventListener("click", () => {
+    formDemandaContainer.style.display = "none";
+    formDemanda.reset();
+});
+
+// Ainda não salva: a integração com o banco será feita na próxima etapa.
+formDemanda.addEventListener("submit", event => {
+    event.preventDefault();
+    alert("O cadastro será habilitado após a integração com o banco de dados.");
+});
 </script>
 
 </body>
