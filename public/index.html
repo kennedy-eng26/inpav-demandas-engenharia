@@ -1456,14 +1456,15 @@ formDemanda.addEventListener("submit", async event => {
     botaoSalvar.textContent = "Salvando...";
 
     const dados = {
-        name: document.getElementById("demandaTitulo").value.trim(),
-        service_type: document.getElementById("demandaCategoria").value,
-        responsible_user_id: demandaResponsavel.value,
-        due_date: document.getElementById("demandaPrazo").value,
-        priority: document.getElementById("demandaPrioridade").value,
-        status: document.getElementById("demandaStatus").value,
-        description: document.getElementById("demandaDescricao").value.trim()
-    };
+    name: document.getElementById("demandaCategoria").value,
+    enterprise_id: document.getElementById("demandaEmpreendimento").value,
+    service_type: document.getElementById("demandaCategoria").value,
+    responsible_user_id: demandaResponsavel.value,
+    due_date: document.getElementById("demandaPrazo").value,
+    priority: document.getElementById("demandaPrioridade").value,
+    status: document.getElementById("demandaStatus").value,
+    description: document.getElementById("demandaDescricao").value.trim()
+};
 
     try {
         const resposta = await fetch("/api/works", {
