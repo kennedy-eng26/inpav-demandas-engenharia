@@ -1050,6 +1050,214 @@ if (url.pathname === "/api/works") {
         }
     }
 
+    // EDITAR DEMANDA
+    if (request.method === "PUT") {
+
+        if (
+            usuario.role !== "admin" &&
+            usuario.role !== "manager"
+        ) {
+            return Response.json(
+                { erro: "Você não tem permissão para editar demandas." },
+                { status: 403 }
+            );
+        }
+
+        try {
+            const dados = await request.json();
+
+            const id = dados.id?.trim();
+            const enterpriseId = dados.enterprise_id?.trim();
+            const serviceType = dados.service_type?.trim();
+            const responsibleUserId = dados.responsible_user_id?.trim();
+            const dueDate = dados.due_date?.trim();
+            const description = dados.description?.trim() || null;
+            const priority = dados.priority;
+            const status = dados.status;
+
+            if (
+                !id ||
+                !enterpriseId ||
+                !serviceType ||
+                !responsibleUserId ||
+                !dueDate ||
+                !priority ||
+                !status
+            ) {
+                return Response.json(
+                    { erro: "Preencha todos os campos obrigatórios." },
+                    { status: 400 }
+                );
+            }
+
+            const prioridadesValidas = [
+                "baixa",
+                "media",
+                "alta",
+                "urgente"
+            ];
+
+            const statusValidos = [
+                "aguardando",
+                "em_andamento",
+                "em_revisao",
+                "concluida",
+                "suspensa"
+            ];
+
+            if (!prioridadesValidas.includes(priority)) {
+                return Response.json(
+                    { erro: "Prioridade inválida." },
+                    { status: 400 }
+                );
+            }
+
+            if (!statusValidos.includes(status)) {
+                return Response.json(
+                    { erro: "Situação inválida." },
+                    { status: 400 }
+                );
+            }
+
+            // BUSCAR DEMANDA ATUAL
+            const demandaAtual = await env.DB.prepare(`
+                SELECT *
+                FROM works
+                WHERE id = ?
+            `).bind(id).first();
+
+            if (!demandaAtual) {
+                return Response.json(
+                    { erro: "Demanda não encontrada." },
+                    { status: 404 }
+                );
+            }
+
+            // VERIFICAR EMPREENDIMENTO
+            const empreendimento = await env.DB.prepare(`
+                SELECT id
+                FROM enterprises
+                WHERE id = ?
+                AND is_active = 1
+            `).bind(enterpriseId).first();
+
+            if (!empreendimento) {
+                return Response.json(
+                    { erro: "Empreendimento não encontrado ou inativo." },
+                    { status: 400 }
+                );
+            }
+
+            // VERIFICAR RESPONSÁVEL
+            const responsavel = await env.DB.prepare(`
+                SELECT id
+                FROM users
+                WHERE id = ?
+                AND is_active = 1
+            `).bind(responsibleUserId).first();
+
+            if (!responsavel) {
+                return Response.json(
+                    { erro: "Responsável não encontrado ou inativo." },
+                    { status: 400 }
+                );
+            }
+
+            // ATUALIZAR DEMANDA
+            await env.DB.prepare(`
+                UPDATE works
+                SET
+                    name = ?,
+                    enterprise_id = ?,
+                    service_type = ?,
+                    description = ?,
+                    responsible_user_id = ?,
+                    due_date = ?,
+                    priority = ?,
+                    status = ?,
+                    completed_at = CASE
+                        WHEN ? = 'concluida'
+                        THEN COALESCE(completed_at, CURRENT_TIMESTAMP)
+                        ELSE NULL
+                    END,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            `).bind(
+                serviceType,
+                enterpriseId,
+                serviceType,
+                description,
+                responsibleUserId,
+                dueDate,
+                priority,
+                status,
+                status,
+                id
+            ).run();
+
+            // REGISTRAR ALTERAÇÕES NO HISTÓRICO
+            const alteracoes = {
+                empreendimento: {
+                    anterior: demandaAtual.enterprise_id,
+                    novo: enterpriseId
+                },
+                demanda: {
+                    anterior: demandaAtual.service_type,
+                    novo: serviceType
+                },
+                descricao: {
+                    anterior: demandaAtual.description,
+                    novo: description
+                },
+                responsavel: {
+                    anterior: demandaAtual.responsible_user_id,
+                    novo: responsibleUserId
+                },
+                prazo: {
+                    anterior: demandaAtual.due_date,
+                    novo: dueDate
+                },
+                prioridade: {
+                    anterior: demandaAtual.priority,
+                    novo: priority
+                },
+                situacao: {
+                    anterior: demandaAtual.status,
+                    novo: status
+                }
+            };
+
+            await env.DB.prepare(`
+                INSERT INTO work_history (
+                    id,
+                    work_id,
+                    changed_by_user_id,
+                    action,
+                    details
+                ) VALUES (?, ?, ?, ?, ?)
+            `).bind(
+                crypto.randomUUID(),
+                id,
+                usuario.id,
+                "edição",
+                JSON.stringify(alteracoes)
+            ).run();
+
+            return Response.json({
+                mensagem: "Demanda atualizada com sucesso."
+            });
+
+        } catch (error) {
+            console.error("ERRO AO EDITAR DEMANDA:", error);
+
+            return Response.json(
+                { erro: "Não foi possível editar a demanda." },
+                { status: 500 }
+            );
+        }
+    }
+
+  
     return Response.json(
         { erro: "Método não permitido." },
         { status: 405 }
