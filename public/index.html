@@ -1273,6 +1273,50 @@ label {
 
     </div>
 
+    
+    <!-- JANELA DE OBSERVAÇÕES -->
+    <div id="observacoesContainer" style="display:none; margin-top:25px;">
+
+        <div class="panel-header">
+            <div>
+                <h3>Observações da Demanda</h3>
+                <div class="panel-subtitle">
+                    Histórico permanente de registros e atualizações.
+                </div>
+            </div>
+        </div>
+
+        <div id="listaObservacoes" style="margin-top:20px;">
+            <p>Carregando observações...</p>
+        </div>
+
+        <div id="formNovaObservacao" style="margin-top:20px;">
+
+            <label for="textoNovaObservacao">Nova observação</label>
+
+            <textarea
+                id="textoNovaObservacao"
+                rows="4"
+                maxlength="2000"
+                placeholder="Digite sua observação..."
+                style="width:100%; box-sizing:border-box;"
+            ></textarea>
+
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button type="button" id="btnSalvarObservacao" class="btn-primary">
+                    Registrar observação
+                </button>
+
+                <button type="button" id="btnFecharObservacoes">
+                    Fechar
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+
 </section>
 
 
@@ -1625,8 +1669,10 @@ function renderizarDemandas() {
             linha.appendChild(celula);
         });
 
-        const celulaAcoes = document.createElement("td");
+        
+const celulaAcoes = document.createElement("td");
 
+// BOTÃO EDITAR
 const botaoEditar = document.createElement("button");
 botaoEditar.textContent = "Editar";
 botaoEditar.type = "button";
@@ -1636,7 +1682,20 @@ botaoEditar.addEventListener("click", () => {
 });
 
 celulaAcoes.appendChild(botaoEditar);
+
+// BOTÃO OBSERVAÇÕES
+const botaoObservacoes = document.createElement("button");
+botaoObservacoes.textContent = "Observações";
+botaoObservacoes.type = "button";
+
+botaoObservacoes.addEventListener("click", () => {
+    abrirObservacoes(demanda.id);
+});
+
+celulaAcoes.appendChild(botaoObservacoes);
+
 linha.appendChild(celulaAcoes);
+
         listaDemandas.appendChild(linha);
     });
 }
