@@ -1678,7 +1678,7 @@ botaoEditar.textContent = "Editar";
 botaoEditar.type = "button";
 
 botaoEditar.addEventListener("click", () => {
-    editarDemanda(demanda.id);
+    editarDemanda(demanda.id, linhaObservacoes);
 });
 
 celulaAcoes.appendChild(botaoEditar);
@@ -1698,10 +1698,12 @@ linha.appendChild(celulaAcoes);
 
         listaDemandas.appendChild(linha);
     });
+    
 }
 
     // ABRIR DEMANDA PARA EDIÇÃO
-function editarDemanda(id) {
+function editarDemanda(id, linhaExpansao) {
+
     const demanda = demandasCarregadas.find(
         item => item.id === id
     );
@@ -1734,14 +1736,39 @@ function editarDemanda(id) {
     document.getElementById("demandaDescricao").value =
         demanda.description || "";
 
+    // FECHAR OBSERVAÇÕES
+    const observacoesContainer =
+        document.getElementById("observacoesContainer");
+
+    observacoesContainer.style.display = "none";
+
+    // ABRIR LINHA DA EDIÇÃO
+    document.querySelectorAll("#listaDemandas tr").forEach(linha => {
+        if (linha.cells.length === 1) {
+            linha.style.display = "none";
+        }
+    });
+
+    linhaExpansao.style.display = "table-row";
+
+    // POSICIONAR FORMULÁRIO ABAIXO DA DEMANDA
+    const celula = linhaExpansao.cells[0];
+
+    celula.appendChild(formDemandaContainer);
+
     formDemandaContainer.style.display = "block";
-    formDemanda.scrollIntoView({ behavior: "smooth" });
+    formDemandaContainer.style.marginTop = "0";
 
     const botaoSalvar = formDemanda.querySelector(
         'button[type="submit"]'
     );
 
     botaoSalvar.textContent = "Salvar alterações";
+
+    linhaExpansao.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
 }
 
     
