@@ -1403,7 +1403,8 @@ const filtroStatus = document.getElementById("filtroStatus");
 const demandaResponsavel = document.getElementById("demandaResponsavel");
 
 let demandasCarregadas = [];
-
+let demandaEmEdicao = null;
+    
 const nomesStatus = {
     aguardando: "Aguardando",
     em_andamento: "Em andamento",
@@ -1615,8 +1616,7 @@ function renderizarDemandas() {
     demanda.responsible_name || "-",
     demanda.service_type || demanda.name,
     formatarData(demanda.due_date),
-    nomesStatus[demanda.status] || demanda.status,
-    "-"
+    nomesStatus[demanda.status] || demanda.status
 ];
 
         valores.forEach(valor => {
@@ -1625,22 +1625,95 @@ function renderizarDemandas() {
             linha.appendChild(celula);
         });
 
+        const celulaAcoes = document.createElement("td");
+
+const botaoEditar = document.createElement("button");
+botaoEditar.textContent = "Editar";
+botaoEditar.type = "button";
+
+botaoEditar.addEventListener("click", () => {
+    editarDemanda(demanda.id);
+});
+
+celulaAcoes.appendChild(botaoEditar);
+linha.appendChild(celulaAcoes);
         listaDemandas.appendChild(linha);
     });
 }
 
+    // ABRIR DEMANDA PARA EDIÇÃO
+function editarDemanda(id) {
+    const demanda = demandasCarregadas.find(
+        item => item.id === id
+    );
 
-// ABRIR FORMULÁRIO
+    if (!demanda) {
+        alert("Demanda não encontrada.");
+        return;
+    }
+
+    demandaEmEdicao = demanda.id;
+
+    document.getElementById("demandaEmpreendimento").value =
+        demanda.enterprise_id;
+
+    document.getElementById("demandaCategoria").value =
+        demanda.service_type || demanda.name;
+
+    demandaResponsavel.value =
+        demanda.responsible_user_id;
+
+    document.getElementById("demandaPrazo").value =
+        demanda.due_date;
+
+    document.getElementById("demandaPrioridade").value =
+        demanda.priority;
+
+    document.getElementById("demandaStatus").value =
+        demanda.status;
+
+    document.getElementById("demandaDescricao").value =
+        demanda.description || "";
+
+    formDemandaContainer.style.display = "block";
+    formDemanda.scrollIntoView({ behavior: "smooth" });
+
+    const botaoSalvar = formDemanda.querySelector(
+        'button[type="submit"]'
+    );
+
+    botaoSalvar.textContent = "Salvar alterações";
+}
+
+
+// ABRIR FORMULÁRIO DE NOVA DEMANDA
 btnNovaDemanda.addEventListener("click", () => {
+    demandaEmEdicao = null;
+    formDemanda.reset();
+
+    const botaoSalvar = formDemanda.querySelector(
+        'button[type="submit"]'
+    );
+
+    botaoSalvar.textContent = "Salvar demanda";
+
     formDemandaContainer.style.display = "block";
     formDemanda.scrollIntoView({ behavior: "smooth" });
 });
 
 
 // CANCELAR CADASTRO
+// CANCELAR CADASTRO OU EDIÇÃO
 btnCancelarDemanda.addEventListener("click", () => {
     formDemandaContainer.style.display = "none";
     formDemanda.reset();
+    demandaEmEdicao = null;
+
+    const botaoSalvar = formDemanda.querySelector(
+        'button[type="submit"]'
+    );
+
+    botaoSalvar.textContent = "Salvar demanda";
 });
 
 
@@ -1652,23 +1725,31 @@ formDemanda.addEventListener("submit", async event => {
         'button[type="submit"]'
     );
 
+    const editando = demandaEmEdicao !== null;
+
     botaoSalvar.disabled = true;
-    botaoSalvar.textContent = "Salvando...";
+    botaoSalvar.textContent = editando
+        ? "Salvando alterações..."
+        : "Salvando...";
 
     const dados = {
-    name: document.getElementById("demandaCategoria").value,
-    enterprise_id: document.getElementById("demandaEmpreendimento").value,
-    service_type: document.getElementById("demandaCategoria").value,
-    responsible_user_id: demandaResponsavel.value,
-    due_date: document.getElementById("demandaPrazo").value,
-    priority: document.getElementById("demandaPrioridade").value,
-    status: document.getElementById("demandaStatus").value,
-    description: document.getElementById("demandaDescricao").value.trim()
-};
+        name: document.getElementById("demandaCategoria").value,
+        enterprise_id: document.getElementById("demandaEmpreendimento").value,
+        service_type: document.getElementById("demandaCategoria").value,
+        responsible_user_id: demandaResponsavel.value,
+        due_date: document.getElementById("demandaPrazo").value,
+        priority: document.getElementById("demandaPrioridade").value,
+        status: document.getElementById("demandaStatus").value,
+        description: document.getElementById("demandaDescricao").value.trim()
+    };
+
+    if (editando) {
+        dados.id = demandaEmEdicao;
+    }
 
     try {
         const resposta = await fetch("/api/works", {
-            method: "POST",
+            method: editando ? "PUT" : "POST",
             credentials: "same-origin",
             headers: {
                 "Content-Type": "application/json"
@@ -1679,22 +1760,32 @@ formDemanda.addEventListener("submit", async event => {
         const resultado = await resposta.json();
 
         if (!resposta.ok) {
-            throw new Error(resultado.erro || "Erro ao cadastrar demanda.");
+            throw new Error(
+                resultado.erro || "Não foi possível salvar a demanda."
+            );
         }
 
-        alert("Demanda cadastrada com sucesso!");
+        alert(
+            editando
+                ? "Demanda atualizada com sucesso!"
+                : "Demanda cadastrada com sucesso!"
+        );
 
         formDemanda.reset();
         formDemandaContainer.style.display = "none";
+        demandaEmEdicao = null;
 
         await carregarDemandas();
 
     } catch (erro) {
         console.error(erro);
         alert(erro.message);
+
     } finally {
         botaoSalvar.disabled = false;
-        botaoSalvar.textContent = "Salvar demanda";
+        botaoSalvar.textContent = demandaEmEdicao !== null
+            ? "Salvar alterações"
+            : "Salvar demanda";
     }
 });
 
