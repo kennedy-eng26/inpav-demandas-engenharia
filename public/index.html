@@ -1034,17 +1034,66 @@ label {
    <!-- TELA EMPREENDIMENTOS -->
 <section class="panel page-section" id="empreendimentos" style="display:none;">
     <div class="panel-header">
-        <div>
-            <h3>Empreendimentos</h3>
-            <div class="panel-subtitle">
-                Empreendimentos e respectivas demandas.
-            </div>
+    <div>
+        <h3>Empreendimentos</h3>
+        <div class="panel-subtitle">
+            Empreendimentos e respectivas demandas.
         </div>
     </div>
+
+    <button class="btn-primary" id="btnNovoEmpreendimento">
+        + Novo Empreendimento
+    </button>
+</div>
 
     <div id="listaEmpreendimentos">
         <p>Carregando empreendimentos...</p>
     </div>
+    <div id="formEmpreendimentoContainer" style="display:none; margin-bottom:20px;">
+
+    <div class="panel" style="background:#FFFFFF;">
+
+        <h3 style="margin-bottom:20px;">Cadastrar empreendimento</h3>
+
+        <form id="formEmpreendimento">
+
+            <div style="margin-bottom:16px;">
+                <label for="empreendimentoNome">Nome do empreendimento</label>
+                <input
+                    type="text"
+                    id="empreendimentoNome"
+                    required
+                    maxlength="150"
+                    placeholder="Ex.: Residencial Jardim das Flores"
+                    style="width:100%;"
+                >
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label for="empreendimentoDescricao">Descrição (opcional)</label>
+                <textarea
+                    id="empreendimentoDescricao"
+                    rows="3"
+                    placeholder="Informações adicionais sobre o empreendimento"
+                    style="width:100%;"
+                ></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" id="btnCancelarEmpreendimento">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="btn-primary">
+                    Salvar empreendimento
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
 </section>
 
 <!-- TABELA DE PROJETOS -->
@@ -1654,7 +1703,68 @@ formDemanda.addEventListener("submit", async event => {
 filtroDemanda.addEventListener("input", renderizarDemandas);
 filtroStatus.addEventListener("change", renderizarDemandas);
 
+// FORMULÁRIO DE EMPREENDIMENTOS
 
+const btnNovoEmpreendimento = document.getElementById("btnNovoEmpreendimento");
+const btnCancelarEmpreendimento = document.getElementById("btnCancelarEmpreendimento");
+const formEmpreendimento = document.getElementById("formEmpreendimento");
+const formEmpreendimentoContainer = document.getElementById("formEmpreendimentoContainer");
+
+btnNovoEmpreendimento.addEventListener("click", () => {
+    formEmpreendimentoContainer.style.display = "block";
+    document.getElementById("empreendimentoNome").focus();
+});
+
+btnCancelarEmpreendimento.addEventListener("click", () => {
+    formEmpreendimento.reset();
+    formEmpreendimentoContainer.style.display = "none";
+});
+
+formEmpreendimento.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const botaoSalvar = formEmpreendimento.querySelector('button[type="submit"]');
+
+    const nome = document.getElementById("empreendimentoNome").value.trim();
+    const descricao = document.getElementById("empreendimentoDescricao").value.trim();
+
+    botaoSalvar.disabled = true;
+    botaoSalvar.textContent = "Salvando...";
+
+    try {
+        const resposta = await fetch("/api/enterprises", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: nome,
+                description: descricao
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(dados.error || "Não foi possível cadastrar o empreendimento.");
+        }
+
+        alert("Empreendimento cadastrado com sucesso!");
+
+        formEmpreendimento.reset();
+        formEmpreendimentoContainer.style.display = "none";
+
+        await carregarEmpreendimentos();
+
+    } catch (erro) {
+        console.error(erro);
+        alert(erro.message);
+    } finally {
+        botaoSalvar.disabled = false;
+        botaoSalvar.textContent = "Salvar empreendimento";
+    }
+});
 // INICIALIZAÇÃO
 carregarEmpreendimentos();
 carregarResponsaveis();
