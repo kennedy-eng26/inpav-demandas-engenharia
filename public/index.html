@@ -1621,6 +1621,7 @@ async function carregarDemandas() {
 
 
 // EXIBIR DEMANDAS NA TABELA
+
 function renderizarDemandas() {
     const busca = filtroDemanda.value.toLowerCase().trim();
     const statusSelecionado = filtroStatus.value;
@@ -1655,13 +1656,13 @@ function renderizarDemandas() {
         const codigo = demanda.id.substring(0, 8).toUpperCase();
 
         const valores = [
-    codigo,
-    demanda.enterprise_name || "-",
-    demanda.responsible_name || "-",
-    demanda.service_type || demanda.name,
-    formatarData(demanda.due_date),
-    nomesStatus[demanda.status] || demanda.status
-];
+            codigo,
+            demanda.enterprise_name || "-",
+            demanda.responsible_name || "-",
+            demanda.service_type || demanda.name,
+            formatarData(demanda.due_date),
+            nomesStatus[demanda.status] || demanda.status
+        ];
 
         valores.forEach(valor => {
             const celula = document.createElement("td");
@@ -1669,37 +1670,47 @@ function renderizarDemandas() {
             linha.appendChild(celula);
         });
 
-        
-const celulaAcoes = document.createElement("td");
+        const celulaAcoes = document.createElement("td");
 
-// BOTÃO EDITAR
-const botaoEditar = document.createElement("button");
-botaoEditar.textContent = "Editar";
-botaoEditar.type = "button";
+        // BOTÃO EDITAR
+        const botaoEditar = document.createElement("button");
+        botaoEditar.textContent = "Editar";
+        botaoEditar.type = "button";
 
-botaoEditar.addEventListener("click", () => {
-    editarDemanda(demanda.id, linhaObservacoes);
-});
+        // BOTÃO OBSERVAÇÕES
+        const botaoObservacoes = document.createElement("button");
+        botaoObservacoes.textContent = "Observações";
+        botaoObservacoes.type = "button";
 
-celulaAcoes.appendChild(botaoEditar);
+        // LINHA EXPANSÍVEL
+        const linhaExpansao = document.createElement("tr");
+        linhaExpansao.style.display = "none";
 
-// BOTÃO OBSERVAÇÕES
-const botaoObservacoes = document.createElement("button");
-botaoObservacoes.textContent = "Observações";
-botaoObservacoes.type = "button";
+        const celulaExpansao = document.createElement("td");
+        celulaExpansao.colSpan = 7;
+        celulaExpansao.style.padding = "15px";
+        celulaExpansao.style.background = "#F2F2F2";
 
-botaoObservacoes.addEventListener("click", () => {
-    abrirObservacoes(demanda.id);
-});
+        linhaExpansao.appendChild(celulaExpansao);
 
-celulaAcoes.appendChild(botaoObservacoes);
+        botaoEditar.addEventListener("click", () => {
+            editarDemanda(demanda.id, linhaExpansao);
+        });
 
-linha.appendChild(celulaAcoes);
+        botaoObservacoes.addEventListener("click", () => {
+            abrirObservacoes(demanda.id, linhaExpansao);
+        });
+
+        celulaAcoes.appendChild(botaoEditar);
+        celulaAcoes.appendChild(botaoObservacoes);
+
+        linha.appendChild(celulaAcoes);
 
         listaDemandas.appendChild(linha);
+        listaDemandas.appendChild(linhaExpansao);
     });
-    
 }
+
 
     // ABRIR DEMANDA PARA EDIÇÃO
 function editarDemanda(id, linhaExpansao) {
@@ -1737,10 +1748,12 @@ function editarDemanda(id, linhaExpansao) {
         demanda.description || "";
 
     // FECHAR OBSERVAÇÕES
-    const observacoesContainer =
-        document.getElementById("observacoesContainer");
+   // FECHAR OBSERVAÇÕES
+const observacoesContainer =
+    document.getElementById("observacoesContainer");
 
-    observacoesContainer.style.display = "none";
+observacoesContainer.style.display = "none";
+demandaObservacoesAtual = null;
 
     // ABRIR LINHA DA EDIÇÃO
     document.querySelectorAll("#listaDemandas tr").forEach(linha => {
