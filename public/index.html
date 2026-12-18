@@ -119,9 +119,18 @@
 
 .menu-icon {
     width: 22px;
-    text-align: center;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     font-size: 17px;
     color: inherit;
+}
+
+.menu-icon svg {
+    width: 19px;
+    height: 19px;
 }
 
 .menu a.active .menu-icon {
@@ -737,41 +746,84 @@ label {
 
         <div class="menu-label">MENU PRINCIPAL</div>
 
-        <nav class="menu">
-            <a href="#dashboard" class="active">
-                <span class="menu-icon">▦</span> Dashboard
-            </a>
-            <a href="#empreendimentos">
-    <span class="menu-icon">▦</span> Empreendimentos
-</a>
-            <a href="#demandas">
-                <span class="menu-icon">▤</span> Demandas
-            </a>
+        
+<nav class="menu">
+    <a href="#dashboard" class="active">
+        <span class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="8" height="8" rx="1"/>
+                <rect x="13" y="3" width="8" height="5" rx="1"/>
+                <rect x="13" y="10" width="8" height="11" rx="1"/>
+                <rect x="3" y="13" width="8" height="8" rx="1"/>
+            </svg>
+        </span>
+        Dashboard
+    </a>
 
-            <a href="#projetos">
-                <span class="menu-icon">⌂</span> Projetos
-            </a>
+    <a href="#empreendimentos">
+        <span class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="13" height="18" rx="1"/>
+                <path d="M16 9h5v12h-5M7 7h2m3 0h1M7 11h2m3 0h1M7 15h2m3 0h1M8 21v-3h3v3"/>
+            </svg>
+        </span>
+        Empreendimentos
+    </a>
 
-            <a href="#equipe">
-                <span class="menu-icon">♧</span> Equipe
-            </a>
+    <a href="#demandas">
+        <span class="menu-icon">▤</span>
+        Demandas
+    </a>
 
-            <a href="#prazos">
-                <span class="menu-icon">◷</span> Prazos
-            </a>
+    <a href="#projetos">
+        <span class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20 20 4"/>
+                <path d="M14 4h6v6"/>
+                <path d="M4 7V4h3M4 17v3h3M17 20h3v-3"/>
+                <path d="M8 16l-1-1m5-5-1-1"/>
+            </svg>
+        </span>
+        Projetos
+    </a>
 
-            <a href="#relatorios">
-                <span class="menu-icon">▥</span> Relatórios
-            </a>
-        </nav>
+    <a href="#equipe">
+        <span class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="10" cy="7" r="4"/>
+                <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+        </span>
+        Equipe
+    </a>
 
-        <div class="menu-label">SISTEMA</div>
+    <a href="#prazos">
+        <span class="menu-icon">◷</span>
+        Prazos
+    </a>
 
-        <nav class="menu">
-            <a href="#configuracoes">
-                <span class="menu-icon">⚙</span> Configurações
-            </a>
-        </nav>
+    <a href="#relatorios">
+        <span class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6M8 13h8M8 17h5"/>
+                <path d="m16 15 4-4 2 2-4 4-3 1z"/>
+            </svg>
+        </span>
+        Relatórios
+    </a>
+</nav>
+
+<div class="menu-label">SISTEMA</div>
+
+<nav class="menu">
+    <a href="#configuracoes">
+        <span class="menu-icon">⚙</span>
+        Configurações
+    </a>
+</nav>
+
 
         <div class="sidebar-footer">
             INPAV Engenharia<br>
