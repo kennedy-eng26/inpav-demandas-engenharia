@@ -1744,6 +1744,181 @@ function editarDemanda(id) {
     botaoSalvar.textContent = "Salvar alterações";
 }
 
+    
+// DEMANDA ATUAL DAS OBSERVAÇÕES
+let demandaObservacoesAtual = null;
+
+// ABRIR JANELA DE OBSERVAÇÕES
+async function abrirObservacoes(id) {
+    demandaObservacoesAtual = id;
+
+    const container = document.getElementById("observacoesContainer");
+    const lista = document.getElementById("listaObservacoes");
+    const campo = document.getElementById("textoNovaObservacao");
+
+    container.style.display = "block";
+    lista.textContent = "Carregando observações...";
+    campo.value = "";
+
+    container.scrollIntoView({ behavior: "smooth" });
+
+    await carregarObservacoes();
+}
+
+// CARREGAR HISTÓRICO DE OBSERVAÇÕES
+async function carregarObservacoes() {
+    const lista = document.getElementById("listaObservacoes");
+
+    if (!demandaObservacoesAtual) return;
+
+    try {
+        const resposta = await fetch(
+            `/api/works/${demandaObservacoesAtual}/observations`,
+            {
+                method: "GET",
+                credentials: "same-origin"
+            }
+        );
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.erro || "Não foi possível carregar as observações."
+            );
+        }
+
+        lista.innerHTML = "";
+
+        const observacoes = resultado.observacoes || [];
+
+        if (observacoes.length === 0) {
+            lista.textContent = "Nenhuma observação registrada nesta demanda.";
+            return;
+        }
+
+        observacoes.forEach(observacao => {
+            const item = document.createElement("div");
+
+            item.style.padding = "15px";
+            item.style.marginBottom = "12px";
+            item.style.border = "1px solid #ddd";
+            item.style.borderRadius = "8px";
+            item.style.background = "#fff";
+
+            const identificacao = document.createElement("div");
+
+            if (observacao.author_role === "manager") {
+                identificacao.textContent = "Gerência";
+            } else if (observacao.author_role === "admin") {
+                identificacao.textContent = "Administração";
+            } else {
+                identificacao.textContent = "Observação";
+            }
+
+            identificacao.style.fontWeight = "bold";
+            identificacao.style.marginBottom = "6px";
+
+            const data = document.createElement("div");
+            const dataRegistro = new Date(
+                observacao.created_at.replace(" ", "T") + "Z"
+            );
+
+            data.textContent = dataRegistro.toLocaleString("pt-BR");
+            data.style.fontSize = "12px";
+            data.style.color = "#666";
+            data.style.marginBottom = "10px";
+
+            const texto = document.createElement("div");
+            texto.textContent = observacao.details;
+            texto.style.whiteSpace = "pre-wrap";
+            texto.style.overflowWrap = "anywhere";
+
+            item.appendChild(identificacao);
+            item.appendChild(data);
+            item.appendChild(texto);
+
+            lista.appendChild(item);
+        });
+
+    } catch (erro) {
+        console.error("ERRO AO CARREGAR OBSERVAÇÕES:", erro);
+        lista.textContent = erro.message;
+    }
+}
+
+// REGISTRAR NOVA OBSERVAÇÃO
+document.getElementById("btnSalvarObservacao").addEventListener("click", async () => {
+
+    const campo = document.getElementById("textoNovaObservacao");
+    const botao = document.getElementById("btnSalvarObservacao");
+
+    const observacao = campo.value.trim();
+
+    if (!demandaObservacoesAtual) {
+        alert("Nenhuma demanda selecionada.");
+        return;
+    }
+
+    if (!observacao) {
+        alert("Digite uma observação antes de registrar.");
+        campo.focus();
+        return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = "Registrando...";
+
+    try {
+        const resposta = await fetch(
+            `/api/works/${demandaObservacoesAtual}/observations`,
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    observacao: observacao
+                })
+            }
+        );
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(
+                resultado.erro || "Não foi possível registrar a observação."
+            );
+        }
+
+        campo.value = "";
+
+        await carregarObservacoes();
+
+        alert("Observação registrada com sucesso!");
+
+    } catch (erro) {
+        console.error("ERRO AO REGISTRAR OBSERVAÇÃO:", erro);
+        alert(erro.message);
+
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Registrar observação";
+    }
+});
+
+// FECHAR JANELA DE OBSERVAÇÕES
+document.getElementById("btnFecharObservacoes").addEventListener("click", () => {
+
+    document.getElementById("observacoesContainer").style.display = "none";
+
+    document.getElementById("textoNovaObservacao").value = "";
+
+    demandaObservacoesAtual = null;
+});
+
+
 
 // ABRIR FORMULÁRIO DE NOVA DEMANDA
 btnNovaDemanda.addEventListener("click", () => {
