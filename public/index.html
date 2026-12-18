@@ -1789,7 +1789,7 @@ demandaObservacoesAtual = null;
 let demandaObservacoesAtual = null;
 
 // ABRIR JANELA DE OBSERVAÇÕES
-async function abrirObservacoes(id) {
+async function abrirObservacoes(id, linhaExpansao) {
     demandaObservacoesAtual = id;
 
     const container = document.getElementById("observacoesContainer");
@@ -1800,7 +1800,10 @@ async function abrirObservacoes(id) {
     lista.textContent = "Carregando observações...";
     campo.value = "";
 
-    container.scrollIntoView({ behavior: "smooth" });
+    // ABRIR OBSERVAÇÕES ABAIXO DA DEMANDA
+    linhaExpansao.cells[0].appendChild(container);
+
+    linhaExpansao.style.display = "table-row";
 
     await carregarObservacoes();
 }
