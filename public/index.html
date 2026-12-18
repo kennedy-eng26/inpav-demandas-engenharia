@@ -2005,6 +2005,72 @@ btnCancelarDemanda.addEventListener("click", () => {
     botaoSalvar.textContent = "Salvar demanda";
 });
 
+    document.getElementById("btnExcluirDemanda").addEventListener("click", async () => {
+
+    if (!demandaEmEdicao) {
+        return;
+    }
+
+    const demanda = demandasCarregadas.find(
+        item => item.id === demandaEmEdicao
+    );
+
+    if (!demanda) {
+        alert("Demanda não encontrada.");
+        return;
+    }
+
+    const confirmar = confirm(
+        `Deseja realmente excluir a demanda "${demanda.name}"?\n\nEssa ação é definitiva e excluirá também o histórico específico dessa demanda.`
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    const botao = document.getElementById("btnExcluirDemanda");
+
+    botao.disabled = true;
+    botao.textContent = "Excluindo...";
+
+    try {
+        const resposta = await fetch("/api/works", {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                id: demandaEmEdicao
+            })
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(resultado.erro || "Erro ao excluir demanda.");
+        }
+
+        demandasCarregadas = demandasCarregadas.filter(
+            item => item.id !== demandaEmEdicao
+        );
+
+        formDemandaContainer.style.display = "none";
+        formDemanda.reset();
+        demandaEmEdicao = null;
+
+        botao.style.display = "none";
+        botao.disabled = false;
+        botao.textContent = "Excluir demanda";
+
+        renderizarDemandas();
+
+    } catch (error) {
+        alert(error.message);
+        botao.disabled = false;
+        botao.textContent = "Excluir demanda";
+    }
+});
 
 // SALVAR NOVA DEMANDA
 formDemanda.addEventListener("submit", async event => {
