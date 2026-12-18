@@ -51,76 +51,82 @@
         /* MENU LATERAL */
 
         .sidebar {
-            width: 250px;
-            background: var(--white);
-            border-right: 1px solid var(--border);
-            padding: 25px 18px;
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-        }
-
-        .brand {
-            padding: 5px 10px 30px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .brand-name {
-            color: var(--primary);
-            font-size: 23px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
-        .brand-subtitle {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 6px;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-        }
-
-        .menu-label {
-            font-size: 10px;
-            font-weight: bold;
-            color: var(--muted);
-            letter-spacing: 1.5px;
-            margin: 28px 10px 12px;
-        }
-
-        .menu {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .menu a {
-            text-decoration: none;
-            color: var(--muted);
-            padding: 13px 12px;
-            border-radius: 7px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 13px;
-            transition: .2s;
-        }
-
-        .menu a:hover,
-.menu a.active {
-    background: #E8ECF5;
-    color: var(--primary);
+    width: 250px;
+    background: #17243B;
+    border-right: 1px solid #263650;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
 }
 
-        .menu a.active {
-            font-weight: bold;
-        }
+.brand {
+    padding: 5px 10px 30px;
+    border-bottom: 1px solid #34445D;
+}
 
-        .menu-icon {
-            width: 22px;
-            text-align: center;
-            font-size: 17px;
-        }
+.brand-name {
+    color: #FFFFFF;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand-subtitle {
+    color: #B7C4D8;
+    font-size: 11px;
+    margin-top: 6px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.menu-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: #8FA2BD;
+    letter-spacing: 1.5px;
+    margin: 28px 10px 12px;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.menu a {
+    text-decoration: none;
+    color: #C5D0E0;
+    padding: 13px 12px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.menu a:hover {
+    background: #263A59;
+    color: #FFFFFF;
+}
+
+.menu a.active {
+    background: #304B78;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.menu-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 17px;
+    color: inherit;
+}
+
+.menu a.active .menu-icon {
+    color: inherit;
+}
 
         .sidebar-footer {
             margin-top: auto;
