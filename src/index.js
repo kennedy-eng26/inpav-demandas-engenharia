@@ -1257,6 +1257,71 @@ if (url.pathname === "/api/works") {
         }
     }
 
+      // EXCLUIR DEMANDA DEFINITIVAMENTE
+    if (request.method === "DELETE") {
+
+        if (
+            usuario.role !== "admin" &&
+            usuario.role !== "manager"
+        ) {
+            return Response.json(
+                { erro: "Você não tem permissão para excluir demandas." },
+                { status: 403 }
+            );
+        }
+
+        try {
+            const dados = await request.json();
+            const id = dados.id?.trim();
+
+            if (!id) {
+                return Response.json(
+                    { erro: "ID da demanda não informado." },
+                    { status: 400 }
+                );
+            }
+
+            const demanda = await env.DB.prepare(`
+                SELECT id
+                FROM works
+                WHERE id = ?
+            `).bind(id).first();
+
+            if (!demanda) {
+                return Response.json(
+                    { erro: "Demanda não encontrada." },
+                    { status: 404 }
+                );
+            }
+
+            // EXCLUIR SOMENTE O HISTÓRICO DA DEMANDA SELECIONADA
+            await env.DB.batch([
+                env.DB.prepare(`
+                    DELETE FROM work_history
+                    WHERE work_id = ?
+                `).bind(id),
+
+                // EXCLUIR SOMENTE A DEMANDA SELECIONADA
+                env.DB.prepare(`
+                    DELETE FROM works
+                    WHERE id = ?
+                `).bind(id)
+            ]);
+
+            return Response.json({
+                mensagem: "Demanda excluída definitivamente."
+            });
+
+        } catch (error) {
+            console.error("ERRO AO EXCLUIR DEMANDA:", error);
+
+            return Response.json(
+                { erro: "Não foi possível excluir a demanda." },
+                { status: 500 }
+            );
+        }
+    }
+
   
     return Response.json(
         { erro: "Método não permitido." },
