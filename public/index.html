@@ -1733,6 +1733,7 @@ function editarDemanda(id, linhaExpansao) {
     }
 
     demandaEmEdicao = demanda.id;
+    document.getElementById("btnExcluirDemanda").style.display = "inline-block";
 
     document.getElementById("demandaEmpreendimento").value =
         demanda.enterprise_id;
@@ -1975,6 +1976,7 @@ document.getElementById("btnFecharObservacoes").addEventListener("click", () => 
 btnNovaDemanda.addEventListener("click", () => {
     demandaEmEdicao = null;
     formDemanda.reset();
+    document.getElementById("btnExcluirDemanda").style.display = "none";
 
     const botaoSalvar = formDemanda.querySelector(
         'button[type="submit"]'
