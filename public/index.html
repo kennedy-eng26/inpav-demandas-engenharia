@@ -735,7 +735,9 @@ label {
             <a href="#dashboard" class="active">
                 <span class="menu-icon">▦</span> Dashboard
             </a>
-
+            <a href="#empreendimentos">
+    <span class="menu-icon">▦</span> Empreendimentos
+</a>
             <a href="#demandas">
                 <span class="menu-icon">▤</span> Demandas
             </a>
@@ -1386,6 +1388,36 @@ lista.style.display = "none";
 lista.style.marginTop = "15px";
 
 item.appendChild(cabecalho);
+           botao.addEventListener("click", () => {
+    const demandas = demandasCarregadas.filter(
+        demanda => demanda.enterprise_id === empreendimento.id
+    );
+
+    lista.innerHTML = "";
+
+    if (demandas.length === 0) {
+        lista.textContent = "Nenhuma demanda cadastrada.";
+    } else {
+        demandas.forEach(demanda => {
+            const linha = document.createElement("div");
+            linha.style.cssText = "padding:10px; border-top:1px solid #eee; display:flex; justify-content:space-between; gap:12px;";
+
+            const nome = document.createElement("span");
+            nome.textContent = demanda.service_type || demanda.name;
+
+            const status = document.createElement("span");
+            status.textContent = nomesStatus[demanda.status] || demanda.status;
+
+            linha.appendChild(nome);
+            linha.appendChild(status);
+            lista.appendChild(linha);
+        });
+    }
+
+    const aberto = lista.style.display === "block";
+    lista.style.display = aberto ? "none" : "block";
+    botao.textContent = aberto ? "Demanda ▼" : "Demanda ▲";
+});
 item.appendChild(lista);
 listaEmpreendimentos.appendChild(item);
         });
