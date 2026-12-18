@@ -1996,6 +1996,8 @@ btnCancelarDemanda.addEventListener("click", () => {
     formDemanda.reset();
     demandaEmEdicao = null;
 
+    document.getElementById("btnExcluirDemanda").style.display = "none";
+
     const botaoSalvar = formDemanda.querySelector(
         'button[type="submit"]'
     );
