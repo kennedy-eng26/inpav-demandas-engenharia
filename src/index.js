@@ -1265,6 +1265,134 @@ if (url.pathname === "/api/works") {
 }
 
     
+    // REGISTRAR E LISTAR OBSERVAÇÕES DA DEMANDA
+    if (url.pathname.startsWith("/api/works/") && url.pathname.endsWith("/observations")) {
+
+        const usuario = await getAuthenticatedUser(request, env);
+
+        if (!usuario) {
+            return Response.json(
+                { erro: "Não autorizado." },
+                { status: 401 }
+            );
+        }
+
+        const partes = url.pathname.split("/");
+        const workId = partes[3];
+
+        if (!workId) {
+            return Response.json(
+                { erro: "Demanda não informada." },
+                { status: 400 }
+            );
+        }
+
+        // BUSCAR DEMANDA
+        const demanda = await env.DB.prepare(`
+            SELECT id, responsible_user_id
+            FROM works
+            WHERE id = ?
+        `).bind(workId).first();
+
+        if (!demanda) {
+            return Response.json(
+                { erro: "Demanda não encontrada." },
+                { status: 404 }
+            );
+        }
+
+        // LISTAR OBSERVAÇÕES
+        if (request.method === "GET") {
+
+            const resultado = await env.DB.prepare(`
+                SELECT
+                    h.id,
+                    h.details,
+                    h.created_at,
+                    u.full_name AS author_name
+                FROM work_history h
+                LEFT JOIN users u
+                    ON u.id = h.changed_by_user_id
+                WHERE h.work_id = ?
+                AND h.action = 'observação'
+                ORDER BY h.created_at ASC
+            `).bind(workId).all();
+
+            return Response.json({
+                observacoes: resultado.results || []
+            });
+        }
+
+        // REGISTRAR NOVA OBSERVAÇÃO
+        if (request.method === "POST") {
+
+            if (
+                usuario.role !== "admin" &&
+                usuario.role !== "manager" &&
+                demanda.responsible_user_id !== usuario.id
+            ) {
+                return Response.json(
+                    { erro: "Você não tem permissão para registrar observações nesta demanda." },
+                    { status: 403 }
+                );
+            }
+
+            try {
+                const dados = await request.json();
+                const observacao = dados.observacao?.trim();
+
+                if (!observacao) {
+                    return Response.json(
+                        { erro: "Digite uma observação." },
+                        { status: 400 }
+                    );
+                }
+
+                if (observacao.length > 2000) {
+                    return Response.json(
+                        { erro: "A observação deve ter no máximo 2.000 caracteres." },
+                        { status: 400 }
+                    );
+                }
+
+                await env.DB.prepare(`
+                    INSERT INTO work_history (
+                        id,
+                        work_id,
+                        changed_by_user_id,
+                        action,
+                        details
+                    ) VALUES (?, ?, ?, ?, ?)
+                `).bind(
+                    crypto.randomUUID(),
+                    workId,
+                    usuario.id,
+                    "observação",
+                    observacao
+                ).run();
+
+                return Response.json(
+                    { mensagem: "Observação registrada com sucesso." },
+                    { status: 201 }
+                );
+
+            } catch (error) {
+                console.error("ERRO AO REGISTRAR OBSERVAÇÃO:", error);
+
+                return Response.json(
+                    { erro: "Não foi possível registrar a observação." },
+                    { status: 500 }
+                );
+            }
+        }
+
+        return Response.json(
+            { erro: "Método não permitido." },
+            { status: 405 }
+        );
+    }
+
+    
     // Demais rotas da API
 if (url.pathname.startsWith("/api/")) {
   return Response.json(
