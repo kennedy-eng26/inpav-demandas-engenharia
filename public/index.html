@@ -1339,6 +1339,7 @@ async function carregarResponsaveis() {
 // CARREGAR EMPREENDIMENTOS
 async function carregarEmpreendimentos() {
     const empreendimentoSelect = document.getElementById("demandaEmpreendimento");
+const listaEmpreendimentos = document.getElementById("listaEmpreendimentos");
 
     try {
         const resposta = await fetch("/api/enterprises", {
@@ -1354,6 +1355,7 @@ async function carregarEmpreendimentos() {
         empreendimentoSelect.innerHTML =
             '<option value="">Selecione</option>';
 
+        listaEmpreendimentos.innerHTML = "";
         dados.empreendimentos.forEach(empreendimento => {
             const opcao = document.createElement("option");
 
@@ -1361,6 +1363,31 @@ async function carregarEmpreendimentos() {
             opcao.textContent = empreendimento.name;
 
             empreendimentoSelect.appendChild(opcao);
+            // ADICIONAR EMPREENDIMENTO À PÁGINA
+const item = document.createElement("div");
+item.className = "empreendimento-item";
+item.style.cssText = "border:1px solid #ddd; border-radius:8px; margin-bottom:12px; padding:15px;";
+
+const botao = document.createElement("button");
+botao.type = "button";
+botao.textContent = "Demanda ▼";
+botao.style.cssText = "float:right; cursor:pointer;";
+
+const titulo = document.createElement("strong");
+titulo.textContent = empreendimento.name;
+
+const cabecalho = document.createElement("div");
+cabecalho.style.cssText = "display:flex; justify-content:space-between; align-items:center;";
+cabecalho.appendChild(titulo);
+cabecalho.appendChild(botao);
+
+const lista = document.createElement("div");
+lista.style.display = "none";
+lista.style.marginTop = "15px";
+
+item.appendChild(cabecalho);
+item.appendChild(lista);
+listaEmpreendimentos.appendChild(item);
         });
 
     } catch (erro) {
